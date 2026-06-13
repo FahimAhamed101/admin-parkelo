@@ -181,6 +181,54 @@
   font-weight: 700 !important;
 }
 
+.park-admin section:not([class*='bg-slate-950']),
+.park-admin > div,
+.park-admin main > div > div[class*='bg-white'],
+.park-admin main > div > div[class*='border'],
+.park-admin main > div > section[class*='border'] {
+  border-radius: 10px;
+}
+
+.park-admin main {
+  background-color: var(--pa-bg);
+}
+
+.park-admin main > div {
+  gap: 16px;
+}
+
+.park-admin [class*='grid'][class*='gap-6'] {
+  gap: 14px !important;
+}
+
+.park-admin [class*='space-y-6'] > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 14px !important;
+}
+
+.park-admin [class*='space-y-4'] > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 12px !important;
+}
+
+.park-admin [class*=' p-6'],
+.park-admin [class*=' p-5'] {
+  padding: 16px !important;
+}
+
+.park-admin [class*='text-2xl'] {
+  font-size: 20px !important;
+  line-height: 1.15 !important;
+}
+
+.park-admin [class*='text-3xl'] {
+  font-size: 24px !important;
+  line-height: 1.1 !important;
+}
+
+.park-admin [class*='text-lg'] {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
 .park-admin p[class*='uppercase'],
 .park-admin th {
   font-size: 10px !important;

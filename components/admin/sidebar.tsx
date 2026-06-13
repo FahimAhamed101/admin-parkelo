@@ -103,10 +103,10 @@ const groups: NavGroup[] = [
     items: [
       { label: 'Analytics', href: '/admin/analytics', icon: <Search className={iconClass} /> },
       { label: 'No Result', href: '/admin/no-result', icon: <Search className={iconClass} />, badge: 18 },
-      { label: 'Geo Heatmap', href: '/admin/geographic-data', icon: <Map className={iconClass} /> },
+      { label: 'Geographic Data', href: '/admin/geographic-data', icon: <Map className={iconClass} /> },
       { label: 'Ratings', href: '/admin/reviews', icon: <Star className={iconClass} /> },
       { label: 'Vehicles', href: '/admin/vehicles', icon: <Truck className={iconClass} /> },
-      { label: 'Availability Calendar', href: '/admin/demand-calendar', icon: <Calendar className={iconClass} /> },
+      { label: 'Demand Calendar', href: '/admin/demand-calendar', icon: <Calendar className={iconClass} /> },
     ],
   },
   {
