@@ -2,113 +2,275 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  LayoutGrid,
-  Users,
-  Home,
-  MapPin,
-  Calendar,
-  DollarSign,
   BarChart3,
-  Truck,
-  MessageSquare,
-  ShieldAlert,
-  FileText,
-  ShieldCheck,
+  Bell,
+  Calendar,
+  Car,
+  ChevronDown,
   CircleDollarSign,
+  Clock3,
+  FileText,
+  Home,
+  Landmark,
+  LayoutGrid,
+  Map,
+  MapPin,
+  MessageSquare,
+  Monitor,
+  ReceiptText,
+  Search,
+  ShieldCheck,
+  Star,
+  Truck,
+  Users,
   X,
 } from 'lucide-react'
-import { ADMIN_MENU_ITEMS } from '@/lib/constants'
 
 interface SidebarProps {
   isOpen?: boolean
   onClose?: () => void
 }
 
-const iconMap: Record<string, React.ReactNode> = {
-  LayoutGrid: <LayoutGrid className="w-5 h-5" />,
-  Users: <Users className="w-5 h-5" />,
-  Home: <Home className="w-5 h-5" />,
-  MapPin: <MapPin className="w-5 h-5" />,
-  Calendar: <Calendar className="w-5 h-5" />,
-  DollarSign: <DollarSign className="w-5 h-5" />,
-  BarChart3: <BarChart3 className="w-5 h-5" />,
-  Truck: <Truck className="w-5 h-5" />,
-  MessageSquare: <MessageSquare className="w-5 h-5" />,
-  ShieldAlert: <ShieldAlert className="w-5 h-5" />,
-  FileText: <FileText className="w-5 h-5" />,
-  ShieldCheck: <ShieldCheck className="w-5 h-5" />,
+type NavItem = {
+  label: string
+  href: string
+  icon: React.ReactNode
+  badge?: number
+  activePaths?: string[]
+}
+
+type NavGroup = {
+  id: string
+  label: string
+  icon: React.ReactNode
+  items: NavItem[]
+  badge?: number
+}
+
+const iconClass = 'h-[15px] w-[15px]'
+
+const topItems: NavItem[] = [
+  {
+    label: 'Dashboard',
+    href: '/admin/dashboard',
+    icon: <LayoutGrid className={iconClass} />,
+  },
+  {
+    label: 'Active Alerts',
+    href: '/admin/alerts',
+    icon: <Bell className={iconClass} />,
+    badge: 5,
+  },
+]
+
+const groups: NavGroup[] = [
+  {
+    id: 'g-users',
+    label: 'Users',
+    icon: <Users className={iconClass} />,
+    items: [
+      { label: 'Drivers', href: '/admin/users', icon: <Car className={iconClass} />, activePaths: ['/admin/users'] },
+      { label: 'Hosts', href: '/admin/hosts', icon: <Home className={iconClass} />, badge: 3 },
+    ],
+  },
+  {
+    id: 'g-ops',
+    label: 'Operations',
+    icon: <CircleDollarSign className={iconClass} />,
+    items: [
+      { label: 'Spaces', href: '/admin/spaces', icon: <MapPin className={iconClass} /> },
+      { label: 'Reservations', href: '/admin/reservations', icon: <Calendar className={iconClass} /> },
+      { label: 'Reservation History', href: '/admin/history', icon: <Clock3 className={iconClass} /> },
+      { label: 'Overtime', href: '/admin/overtime', icon: <Clock3 className={iconClass} />, badge: 4 },
+    ],
+  },
+  {
+    id: 'g-fin',
+    label: 'Finance',
+    icon: <CircleDollarSign className={iconClass} />,
+    items: [
+      { label: 'Revenue', href: '/admin/finances', icon: <BarChart3 className={iconClass} /> },
+      { label: 'Payouts', href: '/admin/payouts', icon: <Landmark className={iconClass} /> },
+      { label: 'Tax / ITBIS', href: '/admin/tax', icon: <ReceiptText className={iconClass} /> },
+    ],
+  },
+  {
+    id: 'g-analytics',
+    label: 'Analytics',
+    icon: <Search className={iconClass} />,
+    items: [
+      { label: 'Analytics', href: '/admin/analytics', icon: <Search className={iconClass} /> },
+      { label: 'No Result', href: '/admin/no-result', icon: <Search className={iconClass} />, badge: 18 },
+      { label: 'Geo Heatmap', href: '/admin/geographic-data', icon: <Map className={iconClass} /> },
+      { label: 'Ratings', href: '/admin/reviews', icon: <Star className={iconClass} /> },
+      { label: 'Vehicles', href: '/admin/vehicles', icon: <Truck className={iconClass} /> },
+      { label: 'Availability Calendar', href: '/admin/demand-calendar', icon: <Calendar className={iconClass} /> },
+    ],
+  },
+  {
+    id: 'g-support',
+    label: 'Support',
+    icon: <MessageSquare className={iconClass} />,
+    badge: 7,
+    items: [
+      { label: 'Support Tickets', href: '/admin/support', icon: <MessageSquare className={iconClass} />, badge: 7 },
+      { label: 'Legal / Disputes', href: '/admin/legal', icon: <ShieldCheck className={iconClass} /> },
+      { label: 'Tech Issues', href: '/admin/technology', icon: <Monitor className={iconClass} /> },
+    ],
+  },
+  {
+    id: 'g-config',
+    label: 'Configuration',
+    icon: <FileText className={iconClass} />,
+    items: [
+      { label: 'Settings', href: '/admin/config', icon: <FileText className={iconClass} /> },
+      { label: 'Algorithms', href: '/admin/algorithms', icon: <Monitor className={iconClass} /> },
+      { label: 'Admin Access', href: '/admin/admin-access', icon: <ShieldCheck className={iconClass} /> },
+      { label: 'Referrals', href: '/admin/referrals', icon: <Star className={iconClass} /> },
+      { label: 'Events / Promos', href: '/admin/events', icon: <Calendar className={iconClass} /> },
+      { label: 'System Logs', href: '/admin/logs', icon: <FileText className={iconClass} /> },
+    ],
+  },
+]
+
+function Badge({ value, tone = 'red' }: { value: number; tone?: 'red' | 'orange' }) {
+  return (
+    <span
+      className={`ml-auto inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-[5px] text-[10px] font-extrabold leading-none text-white ${
+        tone === 'orange' ? 'bg-[#F59E0B]' : 'bg-[#E83030]'
+      }`}
+    >
+      {value}
+    </span>
+  )
+}
+
+function SidebarItem({
+  item,
+  pathname,
+  onClose,
+}: {
+  item: NavItem
+  pathname: string
+  onClose?: () => void
+}) {
+  const isActive = item.activePaths?.includes(pathname) ?? pathname === item.href
+
+  return (
+    <Link
+      href={item.href}
+      onClick={onClose}
+      className={`flex min-h-[31px] items-center gap-[10px] rounded-[7px] px-3 py-[7px] text-[13px] font-medium transition ${
+        isActive
+          ? 'bg-[#1A56C4] text-white'
+          : 'text-[#58709A] hover:bg-[#E8F0FB] hover:text-[#1A56C4]'
+      }`}
+    >
+      <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">{item.icon}</span>
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {item.badge ? <Badge value={item.badge} tone={item.badge === 3 ? 'orange' : 'red'} /> : null}
+    </Link>
+  )
 }
 
 export function AdminSidebar({ isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname()
+  const activeGroupId = useMemo(
+    () =>
+      groups.find((group) =>
+        group.items.some((item) => item.activePaths?.includes(pathname) ?? pathname === item.href)
+      )?.id ?? null,
+    [pathname]
+  )
+  const [openGroupId, setOpenGroupId] = useState<string | null>(activeGroupId)
+
+  useEffect(() => {
+    setOpenGroupId(activeGroupId)
+  }, [activeGroupId])
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroupId((current) => (current === groupId ? null : groupId))
+  }
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={onClose} />}
+      {isOpen && <div className="fixed inset-0 z-40 bg-black/45 lg:hidden" onClick={onClose} />}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-dvh w-72 shrink-0 flex-col border-r border-slate-200 bg-white text-slate-900 shadow-2xl transition-transform duration-300 ease-out lg:sticky lg:z-30 lg:translate-x-0 lg:shadow-none ${
+        className={`fixed bottom-0 left-0 top-0 z-50 flex h-dvh w-[240px] shrink-0 flex-col overflow-hidden border-r border-[#E2E8F0] bg-white text-[#1E2A3A] shadow-2xl transition-transform duration-300 ease-out lg:z-50 lg:translate-x-0 lg:shadow-none ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="border-b border-slate-200 px-5 py-5">
-          <div className="flex items-center justify-between">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-950 text-white">
-                <CircleDollarSign className="h-5 w-5" />
+        <div className="flex h-[56px] shrink-0 items-center border-b border-[#E2E8F0] px-[17px]">
+          <div className="flex w-full items-center justify-between">
+            <div className="flex min-w-0 items-center gap-[10px]">
+              <div className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#1A56C4] text-[13px] font-extrabold text-white">
+                P
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Parkealo</p>
-                <h1 className="truncate text-lg font-semibold text-slate-950">Admin Console</h1>
+              <div className="flex min-w-0 items-center gap-[10px]">
+                <h1 className="truncate text-[15px] font-extrabold text-[#1E2A3A]">
+                  Parke<span className="text-[#19A96A]">alo</span>
+                </h1>
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.07em] text-[#6B7A99]">Admin</span>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950 lg:hidden"
+              className="rounded-[7px] p-2 text-[#6B7A99] transition hover:bg-[#FEE8E8] hover:text-[#E83030] lg:hidden"
+              aria-label="Close menu"
             >
-              <X className="w-5 h-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-4 text-sm leading-6 text-slate-500">
-            Operations, revenue, compliance, and risk monitoring.
-          </p>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <div className="space-y-1">
-            {ADMIN_MENU_ITEMS.map((item) => {
-              const isActive = pathname.startsWith(item.href)
-              const Icon = iconMap[item.icon]
+        <nav className="admin-sidebar-scroll min-h-0 flex-1 overscroll-contain overflow-y-auto overflow-x-hidden px-[7px] py-[12px] [scrollbar-width:thin]">
+          <div className="space-y-[1px]">
+            {topItems.map((item) => (
+              <SidebarItem key={item.label} item={item} pathname={pathname} onClose={onClose} />
+            ))}
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onClose}
-                  className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-slate-950 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+            {groups.map((group) => (
+              <div key={group.id} className="pt-[2px]">
+                {(() => {
+                  const isOpen = openGroupId === group.id
+                  const isActiveGroup = activeGroupId === group.id
+
+                  return (
+                    <>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  className={`flex min-h-[31px] w-full items-center gap-[10px] rounded-[7px] px-3 py-[7px] text-left text-[12px] font-bold transition hover:bg-[#E8F0FB] ${
+                    isOpen || isActiveGroup ? 'text-[#004FD8]' : 'text-[#58709A]'
                   }`}
+                  aria-expanded={isOpen}
                 >
-                  <span className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'}>
-                    {Icon}
-                  </span>
-                  <span>{item.label}</span>
-                  {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-400" />}
-                </Link>
-              )
-            })}
+                  <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">{group.icon}</span>
+                  <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                  {group.badge ? <Badge value={group.badge} /> : null}
+                  <ChevronDown
+                    className={`h-[14px] w-[14px] shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="space-y-[1px] pb-[2px]">
+                    {group.items.map((item) => (
+                      <SidebarItem key={`${group.label}-${item.label}`} item={item} pathname={pathname} onClose={onClose} />
+                    ))}
+                  </div>
+                )}
+                    </>
+                  )
+                })()}
+              </div>
+            ))}
           </div>
         </nav>
-
-        <div className="border-t border-slate-200 bg-white p-3">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
-            <p className="font-medium text-slate-950">Version 1.0</p>
-            <p className="mt-1">Copyright 2024 Parkealo</p>
-          </div>
-        </div>
       </aside>
     </>
   )

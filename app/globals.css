@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -46,6 +47,241 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+.park-admin {
+  --pa-blue: #1A56C4;
+  --pa-blue-dark: #1240A0;
+  --pa-blue-light: #E8F0FB;
+  --pa-blue-mid: #C5D8F8;
+  --pa-green: #19A96A;
+  --pa-green-dark: #13855A;
+  --pa-green-light: #E6F7F0;
+  --pa-red: #E83030;
+  --pa-red-light: #FEE8E8;
+  --pa-orange: #F59E0B;
+  --pa-orange-light: #FEF3C7;
+  --pa-bg: #F3F6FA;
+  --pa-card: #FFFFFF;
+  --pa-text: #1E2A3A;
+  --pa-muted: #6B7A99;
+  --pa-border: #E2E8F0;
+  --pa-border-2: #C8D4E8;
+  font-family: 'Plus Jakarta Sans', var(--font-geist-sans), sans-serif;
+  font-size: 14px;
+}
+
+.park-admin .bg-white,
+.park-admin .bg-slate-50 {
+  background-color: var(--pa-card) !important;
+}
+
+.park-admin .bg-slate-100,
+.park-admin .bg-gray-50 {
+  background-color: var(--pa-bg) !important;
+}
+
+.park-admin .border-slate-200,
+.park-admin .border-gray-200,
+.park-admin .border-gray-300 {
+  border-color: var(--pa-border) !important;
+}
+
+.park-admin .text-slate-950,
+.park-admin .text-gray-900,
+.park-admin .text-slate-900 {
+  color: var(--pa-text) !important;
+}
+
+.park-admin .text-slate-700,
+.park-admin .text-gray-700,
+.park-admin .text-slate-600,
+.park-admin .text-gray-600,
+.park-admin .text-slate-500,
+.park-admin .text-gray-500 {
+  color: var(--pa-muted) !important;
+}
+
+.park-admin .text-blue-600,
+.park-admin .text-sky-300,
+.park-admin .text-violet-300 {
+  color: var(--pa-blue) !important;
+}
+
+.park-admin .text-green-600,
+.park-admin .text-emerald-300,
+.park-admin .text-emerald-700,
+.park-admin .text-green-800 {
+  color: var(--pa-green-dark) !important;
+}
+
+.park-admin .text-red-600,
+.park-admin .text-rose-600,
+.park-admin .text-rose-700,
+.park-admin .text-red-800 {
+  color: var(--pa-red) !important;
+}
+
+.park-admin .text-orange-600,
+.park-admin .text-amber-300,
+.park-admin .text-yellow-800 {
+  color: #B45309 !important;
+}
+
+.park-admin .bg-blue-50,
+.park-admin .bg-blue-100 {
+  background-color: var(--pa-blue-light) !important;
+}
+
+.park-admin .bg-green-50,
+.park-admin .bg-green-100,
+.park-admin .bg-emerald-50,
+.park-admin .bg-emerald-100 {
+  background-color: var(--pa-green-light) !important;
+}
+
+.park-admin .bg-red-50,
+.park-admin .bg-red-100,
+.park-admin .bg-rose-50,
+.park-admin .bg-rose-100 {
+  background-color: var(--pa-red-light) !important;
+}
+
+.park-admin .bg-yellow-50,
+.park-admin .bg-yellow-100,
+.park-admin .bg-amber-50,
+.park-admin .bg-amber-100 {
+  background-color: var(--pa-orange-light) !important;
+}
+
+.park-admin .rounded-lg,
+.park-admin .rounded-xl {
+  border-radius: 10px !important;
+}
+
+.park-admin .shadow-sm,
+.park-admin .shadow {
+  box-shadow: none !important;
+}
+
+.park-admin section,
+.park-admin .rounded-lg.border,
+.park-admin .rounded-xl.border {
+  border-color: var(--pa-border) !important;
+}
+
+.park-admin h1,
+.park-admin h2,
+.park-admin h3 {
+  letter-spacing: -0.02em;
+}
+
+.park-admin h3 {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.park-admin p[class*='uppercase'],
+.park-admin th {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: var(--pa-muted) !important;
+}
+
+.park-admin table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.park-admin thead {
+  background-color: var(--pa-bg) !important;
+}
+
+.park-admin th {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid var(--pa-border) !important;
+}
+
+.park-admin td {
+  padding: 9px 10px !important;
+  border-bottom: 1px solid var(--pa-border) !important;
+  font-size: 12px !important;
+}
+
+.park-admin tbody tr {
+  transition: background-color 0.1s ease;
+}
+
+.park-admin tbody tr:hover,
+.park-admin tbody tr:hover td {
+  background-color: var(--pa-blue-light) !important;
+}
+
+.park-admin button {
+  font-family: inherit;
+}
+
+.park-admin button:not([class*='rounded-full']) {
+  border-radius: 7px !important;
+}
+
+.park-admin button[class*='bg-slate-950'],
+.park-admin button[class*='bg-blue-600'] {
+  background-color: var(--pa-blue) !important;
+  color: white !important;
+}
+
+.park-admin button[class*='bg-slate-950']:hover,
+.park-admin button[class*='bg-blue-600']:hover {
+  background-color: var(--pa-blue-dark) !important;
+}
+
+.park-admin input,
+.park-admin select,
+.park-admin textarea {
+  font-family: inherit;
+}
+
+.park-admin .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--pa-border) !important;
+}
+
+.park-admin [class*='rounded-md'][class*='px-3'],
+.park-admin [class*='rounded-full'][class*='px-3'],
+.park-admin [class*='rounded-md'][class*='px-2'] {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.park-admin .bg-slate-950 {
+  background: linear-gradient(90deg, #0D2F7A, var(--pa-blue)) !important;
+}
+
+.park-admin [class~='bg-white/5'] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.park-admin [class~='border-white/10'] {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.admin-sidebar-scroll {
+  scrollbar-color: #C8D4E8 transparent;
+  scrollbar-width: thin;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #C8D4E8;
+  border-radius: 999px;
 }
 
 :root {

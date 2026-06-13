@@ -11,19 +11,22 @@ interface AdminLayoutWrapperProps {
 
 export function AdminLayoutWrapper({ title, children }: AdminLayoutWrapperProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [darkMode, setDarkMode] = useState(false)
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-slate-100">
+    <div className={`park-admin min-h-dvh text-[#1E2A3A] ${darkMode ? 'bg-slate-950' : 'bg-[#F3F6FA]'}`}>
       <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="min-w-0 lg:pl-[240px]">
         <AdminHeader
           title={title}
           onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+          darkMode={darkMode}
+          onToggleDark={() => setDarkMode((current) => !current)}
         />
 
-        <main className="flex-1 overflow-auto">
-          <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+        <main className="min-h-[calc(100dvh-60px)] pt-[60px]">
+          <div className="mx-auto max-w-[1500px] space-y-4 px-3 py-4 sm:px-5 lg:px-[22px] lg:py-[22px]">
             {children}
           </div>
         </main>

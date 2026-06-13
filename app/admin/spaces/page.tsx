@@ -6,10 +6,10 @@ import { FilterBar } from '@/components/common/filter-bar'
 import { Pagination } from '@/components/common/pagination'
 import { Space } from '@/lib/types'
 import { getAllSpaces } from '@/lib/mock-data'
-import { MapPin, Users, Star, AlertCircle } from 'lucide-react'
+import { AlertCircle, MapPin, Plus, RotateCcw, Star, Trash2, Users } from 'lucide-react'
 
 export default function SpacesPage() {
-  const spaces = useMemo(() => getAllSpaces(), [])
+  const [spaces, setSpaces] = useState<Space[]>(() => getAllSpaces())
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
@@ -34,28 +34,81 @@ export default function SpacesPage() {
 
   const totalPages = Math.ceil(filteredSpaces.length / itemsPerPage)
 
+  const updateSpace = (spaceId: string, updater: (space: Space) => Space) => {
+    setSpaces((prev) => prev.map((space) => (space.id === spaceId ? updater(space) : space)))
+  }
+
+  const createSpace = () => {
+    const name = window.prompt('Space name', 'New parking space')
+    if (!name) return
+
+    const city = window.prompt('City', 'Santo Domingo')
+    if (!city) return
+
+    const capacityValue = Number(window.prompt('Capacity', '8'))
+    const capacity = Number.isFinite(capacityValue) && capacityValue > 0 ? capacityValue : 8
+
+    const nextSpace: Space = {
+      id: `sp-${Date.now()}`,
+      name: name.trim(),
+      address: 'Pending address review',
+      city: city.trim(),
+      zipCode: '00000',
+      lat: 18.4861,
+      lng: -69.9312,
+      hostId: 'manual',
+      hostName: 'Manual Admin Entry',
+      spaceType: 'parking_lot',
+      capacity,
+      currentOccupancy: 0,
+      hourlyRate: 150,
+      dailyRate: 900,
+      amenities: [],
+      photoCount: 0,
+      reportsCount: 0,
+      incidentsCount: 0,
+      averageRating: 0,
+      completedReservations: 0,
+      totalReviews: 0,
+      status: 'under_review',
+    }
+
+    setSpaces((prev) => [nextSpace, ...prev])
+    setStatusFilter('')
+    setCurrentPage(1)
+  }
+
   return (
     <AdminLayoutWrapper title="Space Management">
-      <FilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        filters={[
-          {
-            label: 'Status',
-            value: statusFilter,
-            onChange: setStatusFilter,
-            options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Inactive', value: 'inactive' },
-              { label: 'Under Review', value: 'under_review' },
-              { label: 'Paused', value: 'paused' },
-              { label: 'Suspended', value: 'suspended' },
-              { label: 'Deleted', value: 'deleted' },
-            ],
-          },
-        ]}
-        placeholder="Search by name, address or city..."
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <FilterBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          filters={[
+            {
+              label: 'Status',
+              value: statusFilter,
+              onChange: setStatusFilter,
+              options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+                { label: 'Under Review', value: 'under_review' },
+                { label: 'Paused', value: 'paused' },
+                { label: 'Suspended', value: 'suspended' },
+                { label: 'Deleted', value: 'deleted' },
+              ],
+            },
+          ]}
+          placeholder="Search by name, address or city..."
+        />
+        <button
+          onClick={createSpace}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+        >
+          <Plus className="h-4 w-4" />
+          Add Space
+        </button>
+      </div>
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <table className="w-full">
@@ -81,6 +134,9 @@ export default function SpacesPage() {
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
                 Status
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Actions
               </th>
             </tr>
           </thead>
@@ -134,6 +190,43 @@ export default function SpacesPage() {
                     {space.reportsCount > 0 && <AlertCircle className="w-3 h-3 mr-1" />}
                     {space.status}
                   </span>
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex flex-wrap gap-2">
+                    {space.status !== 'active' && space.status !== 'deleted' && (
+                      <button
+                        onClick={() => updateSpace(space.id, (item) => ({ ...item, status: 'active' }))}
+                        className="inline-flex items-center gap-1 rounded-lg border border-green-200 px-3 py-2 text-xs font-semibold text-green-700 transition hover:bg-green-50"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Approve
+                      </button>
+                    )}
+                    {space.status !== 'suspended' && space.status !== 'deleted' && (
+                      <button
+                        onClick={() => updateSpace(space.id, (item) => ({ ...item, status: 'suspended' }))}
+                        className="inline-flex items-center gap-1 rounded-lg border border-orange-200 px-3 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-50"
+                      >
+                        Suspend
+                      </button>
+                    )}
+                    {space.status === 'deleted' ? (
+                      <button
+                        onClick={() => updateSpace(space.id, (item) => ({ ...item, status: 'under_review' }))}
+                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+                      >
+                        Restore
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => updateSpace(space.id, (item) => ({ ...item, status: 'deleted' }))}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

@@ -1,13 +1,27 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AdminLayoutWrapper } from '@/components/admin/layout-wrapper'
 import { getAllReservations } from '@/lib/mock-data'
 import { formatDate } from '@/lib/format'
-import { Truck, AlertCircle } from 'lucide-react'
+import { AlertCircle, Plus, RotateCcw, Truck } from 'lucide-react'
+
+type BlockedPlate = {
+  plate: string
+  reason: string
+  dateAdded: Date
+}
+
+const initialBlockedPlates: BlockedPlate[] = [
+  { plate: '1234ABC', reason: 'Multiple chargebacks', dateAdded: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+  { plate: '5678DEF', reason: 'Fraud reported', dateAdded: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) },
+  { plate: '9012GHI', reason: 'Unpaid balance', dateAdded: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+  { plate: '3456JKL', reason: 'Stolen vehicle', dateAdded: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
+]
 
 export default function VehiclesPage() {
   const reservations = useMemo(() => getAllReservations(), [])
+  const [blockedPlates, setBlockedPlates] = useState<BlockedPlate[]>(initialBlockedPlates)
 
   // Count reservations by vehicle type
   const vehicleTypeCounts = useMemo(() => {
@@ -48,13 +62,20 @@ export default function VehiclesPage() {
     ]
   }, [reservations])
 
-  // Sample blocked plates
-  const blockedPlates = [
-    { plate: '1234ABC', reason: 'Multiple chargebacks', dateAdded: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-    { plate: '5678DEF', reason: 'Fraud reported', dateAdded: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) },
-    { plate: '9012GHI', reason: 'Unpaid balance', dateAdded: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
-    { plate: '3456JKL', reason: 'Stolen vehicle', dateAdded: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
-  ]
+  const handleBlockPlate = () => {
+    const plate = window.prompt('License plate to block', '')
+    if (!plate) return
+
+    const reason = window.prompt('Reason', 'Fraud reported')
+    if (!reason) return
+
+    setBlockedPlates((prev) => {
+      const normalizedPlate = plate.trim().toUpperCase()
+      const nextPlate = { plate: normalizedPlate, reason: reason.trim(), dateAdded: new Date() }
+      const exists = prev.some((item) => item.plate === normalizedPlate)
+      return exists ? prev.map((item) => (item.plate === normalizedPlate ? nextPlate : item)) : [nextPlate, ...prev]
+    })
+  }
 
   return (
     <AdminLayoutWrapper title="Vehicles & Reservation Types">
@@ -114,10 +135,19 @@ export default function VehiclesPage() {
 
       {/* Blocked Plates */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-red-600" />
-          Blocked License Plates
-        </h3>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+            <AlertCircle className="w-5 h-5 text-red-600" />
+            Blocked License Plates
+          </h3>
+          <button
+            onClick={handleBlockPlate}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            Block Plate
+          </button>
+        </div>
 
         <div className="overflow-hidden rounded-lg border border-gray-200">
           <table className="w-full">
@@ -132,6 +162,9 @@ export default function VehiclesPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
                   Date Added
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -143,6 +176,15 @@ export default function VehiclesPage() {
                   <td className="px-6 py-4 text-sm text-gray-700">{plate.reason}</td>
                   <td className="px-6 py-4 text-sm text-gray-600">
                     {formatDate(plate.dateAdded)}
+                  </td>
+                  <td className="px-6 py-4">
+                    <button
+                      onClick={() => setBlockedPlates((prev) => prev.filter((item) => item.plate !== plate.plate))}
+                      className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Unblock
+                    </button>
                   </td>
                 </tr>
               ))}
