@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { AdminSidebar } from './sidebar'
 import { AdminHeader } from './header'
+import { clearSession, getStoredAdmin, getStoredToken } from '@/lib/api'
 
 interface AdminLayoutWrapperProps {
   title: string
@@ -10,8 +13,28 @@ interface AdminLayoutWrapperProps {
 }
 
 export function AdminLayoutWrapper({ title, children }: AdminLayoutWrapperProps) {
+  const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    const admin = getStoredAdmin()
+    if (!getStoredToken() || admin?.role !== 'admin') {
+      clearSession()
+      router.replace('/')
+      return
+    }
+    setReady(true)
+  }, [router])
+
+  if (!ready) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-[#F3F6FA] text-sm font-bold text-[#58709A]">
+        Checking admin session...
+      </main>
+    )
+  }
 
   return (
     <div className={`park-admin min-h-dvh text-[#1E2A3A] ${darkMode ? 'bg-slate-950' : 'bg-[#F3F6FA]'}`}>

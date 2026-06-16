@@ -1,15 +1,29 @@
 'use client'
 
-import { FormEvent } from 'react'
+import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, CircleDollarSign, LockKeyhole, Mail } from 'lucide-react'
+import { signIn } from '@/lib/api'
 
 export default function LoginPage() {
   const router = useRouter()
+  const [identifier, setIdentifier] = useState('admin@admin.com')
+  const [password, setPassword] = useState('admin1234')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    router.push('/admin/dashboard')
+    setError('')
+    setLoading(true)
+    try {
+      await signIn(identifier, password)
+      router.push('/admin/dashboard')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not sign in')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -83,9 +97,10 @@ export default function LoginPage() {
                   <Mail className="h-4 w-4 text-slate-400" />
                   <input
                     type="email"
-                    defaultValue="admin@parkealo.com"
+                    value={identifier}
+                    onChange={(event) => setIdentifier(event.target.value)}
                     className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400"
-                    placeholder="admin@parkealo.com"
+                    placeholder="admin@admin.com"
                     required
                   />
                 </span>
@@ -97,7 +112,8 @@ export default function LoginPage() {
                   <LockKeyhole className="h-4 w-4 text-slate-400" />
                   <input
                     type="password"
-                    defaultValue="parkealo-admin"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
                     className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400"
                     placeholder="Enter password"
                     required
@@ -115,11 +131,18 @@ export default function LoginPage() {
                 </button>
               </div>
 
+              {error ? (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">
+                  {error}
+                </div>
+              ) : null}
+
               <button
                 type="submit"
+                disabled={loading}
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
               >
-                Login
+                {loading ? 'Signing in...' : 'Login'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>

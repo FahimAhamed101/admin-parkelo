@@ -1,20 +1,5 @@
-import { SimpleSectionPage } from '@/components/admin/simple-section-page'
+import { ConfigLivePage } from '@/components/admin/live-section-presets'
 
 export default function AlgorithmsPage() {
-  return (
-    <SimpleSectionPage
-      title="Algorithms"
-      subtitle="Pricing, matching, overtime, and search ranking configuration."
-      primaryLabel="Active Rules"
-      primaryValue={24}
-      secondaryLabel="Healthy"
-      secondaryValue="Yes"
-      rows={[
-        ['Dynamic pricing', 'Pricing', 'Enabled', 'Configure'],
-        ['Search ranking', 'Discovery', 'Enabled', 'Tune'],
-        ['Overtime charging', 'Payments', 'Enabled', 'Review'],
-        ['Fraud signals', 'Trust', 'Monitoring', 'Open'],
-      ]}
-    />
-  )
+  return <ConfigLivePage title="Algorithms" subtitle="Monitor backend-driven booking, pricing, payout, and review workflows used by Parkealo operations." />
 }

@@ -1,310 +1,234 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { AdminLayoutWrapper } from '@/components/admin/layout-wrapper'
-import { StatCard } from '@/components/common/stat-card'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  Users,
-  TrendingUp,
   Activity,
-  ParkingCircle,
-  AlertCircle,
-  CreditCard,
-  ArrowUpRight,
+  AlertTriangle,
+  CalendarCheck,
+  CircleDollarSign,
+  Home,
+  RefreshCw,
+  Ticket,
+  Users,
 } from 'lucide-react'
-import {
-  generateDashboardMetrics,
-  getLastTransactions,
-  getActiveAlerts,
-  getOvertimeCards,
-} from '@/lib/mock-data'
-import { formatDate } from '@/lib/format'
-import { PeriodType } from '@/lib/types'
-import { generatePeriodKPIs } from '@/lib/mock-data'
+import { AdminLayoutWrapper } from '@/components/admin/layout-wrapper'
+import { AdminDashboard, fetchDashboard } from '@/lib/api'
 
 export default function DashboardPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>(PeriodType.TODAY)
+  const [data, setData] = useState<AdminDashboard | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const metrics = useMemo(() => generateDashboardMetrics(), [])
-  const transactions = useMemo(() => getLastTransactions(), [])
-  const alerts = useMemo(() => getActiveAlerts(), [])
-  const overtimeCards = useMemo(() => getOvertimeCards(), [])
-  const periodKPIs = useMemo(() => generatePeriodKPIs(selectedPeriod), [selectedPeriod])
+  async function load() {
+    setError('')
+    setLoading(true)
+    try {
+      setData(await fetchDashboard())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load admin dashboard')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const summary = data?.summary || {}
+  const recent = data?.recent
+  const bookingBreakdown = data?.breakdowns?.bookingsByStatus || {}
+  const submissionBreakdown = data?.breakdowns?.submissionsByStatus || {}
+
+  const stats = useMemo(
+    () => [
+      { label: 'Users', value: summary.users ?? 0, detail: `${summary.hosts ?? 0} hosts / ${summary.admins ?? 0} admins`, icon: Users, tone: 'blue' },
+      { label: 'Active parkings', value: summary.activeParkings ?? 0, detail: `${summary.parkings ?? 0} total spaces`, icon: Home, tone: 'green' },
+      { label: 'Bookings', value: summary.bookings ?? 0, detail: `${summary.bookingsToday ?? 0} today`, icon: CalendarCheck, tone: 'amber' },
+      { label: 'Revenue', value: summary.revenueLabel ?? 'RD$0', detail: `${summary.pendingPayoutsLabel ?? 'RD$0'} pending payouts`, icon: CircleDollarSign, tone: 'green' },
+      { label: 'Open support', value: summary.supportOpen ?? 0, detail: 'Tickets requiring attention', icon: Ticket, tone: 'red' },
+      { label: 'Platform assets', value: summary.vehicles ?? 0, detail: `${summary.paymentMethods ?? 0} payment methods`, icon: Activity, tone: 'blue' },
+    ],
+    [summary]
+  )
 
   return (
-    <AdminLayoutWrapper title="Dashboard">
-      <section className="rounded-[10px] border border-[#E2E8F0] bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <AdminLayoutWrapper title="Live Admin Dashboard">
+      <section className="rounded-[8px] border border-[#E2E8F0] bg-white px-5 py-4 shadow-sm">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="mb-1 inline-flex items-center gap-1 text-[12px] font-medium text-[#6B7A99]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#19A96A]" />
-              Real time · Parkealo Santo Domingo
-            </div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#1E2A3A]">Main Dashboard</h1>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1A56C4]">Backend connected</p>
+            <h1 className="mt-1 text-2xl font-black text-[#1E2A3A]">Parkealo control center</h1>
+            <p className="mt-1 text-sm text-[#6B7A99]">Manage users, hosts, spaces, reservations, payouts, and support from live API data.</p>
           </div>
-          <div className="flex gap-2">
-            <button className="rounded-[7px] border border-[#C5D8F8] px-3 py-1.5 text-[11px] font-semibold text-[#1A56C4] hover:bg-[#E8F0FB]">
-              Customize
-            </button>
-            <button className="rounded-[7px] bg-[#1A56C4] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#1240A0]">
-              Export
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={load}
+            className="inline-flex items-center gap-2 rounded-[8px] bg-[#1A56C4] px-4 py-2.5 text-sm font-black text-white shadow-sm"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </button>
         </div>
       </section>
 
-      {/* Real-time Metrics */}
-      <div className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Overview</p>
-            <h3 className="text-xl font-semibold text-slate-950">Real-time Metrics</h3>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Active Reservations"
-            value={metrics.activeReservations}
-            unit="ongoing"
-            trend={12}
-            icon={<Activity className="w-6 h-6" />}
-            tone="blue"
-          />
-          <StatCard
-            label="Today&apos;s Revenue"
-            value={`$${(metrics.todayRevenue / 1000).toFixed(1)}K`}
-            unit="USD"
-            trend={8}
-            icon={<CreditCard className="w-6 h-6" />}
-            tone="emerald"
-          />
-          <StatCard
-            label="Connected Users"
-            value={metrics.connectedUsers}
-            unit="active"
-            trend={5}
-            icon={<Users className="w-6 h-6" />}
-            tone="amber"
-          />
-          <StatCard
-            label="Occupied Spaces"
-            value={metrics.occupiedSpaces}
-            unit={`/${metrics.totalSpaces}`}
-            trend={-2}
-            icon={<ParkingCircle className="w-6 h-6" />}
-            tone="rose"
-          />
-        </div>
-      </div>
+      {error ? (
+        <div className="rounded-[8px] border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">{error}</div>
+      ) : null}
 
-      {/* Period KPIs */}
-      <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Selected period</p>
-            <h3 className="text-xl font-semibold text-slate-950">Period KPIs</h3>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {Object.values(PeriodType).map((period) => (
-              <button
-                key={period}
-                onClick={() => setSelectedPeriod(period)}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  selectedPeriod === period
-                    ? 'bg-slate-950 text-white shadow-sm'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                }`}
-              >
-                {period.charAt(0).toUpperCase() + period.slice(1)}
-              </button>
+      {loading ? (
+        <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-8 text-center text-sm font-bold text-[#6B7A99]">
+          Loading live admin data...
+        </div>
+      ) : (
+        <>
+          <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {stats.map((stat) => (
+              <StatCard key={stat.label} {...stat} />
             ))}
-          </div>
-        </div>
+          </section>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Completed Reservations"
-            value={periodKPIs.completedReservations}
-            trend={10}
-            tone="emerald"
-          />
-          <StatCard
-            label="Cancelled Reservations"
-            value={periodKPIs.cancelledReservations}
-            trend={-5}
-            tone="rose"
-          />
-          <StatCard
-            label="Abandoned Reservations"
-            value={periodKPIs.abandonedReservations}
-            trend={3}
-            tone="amber"
-          />
-          <StatCard
-            label="Average Ticket"
-            value={`$${periodKPIs.averageTicket.toFixed(2)}`}
-            unit="USD"
-            trend={2}
-            tone="blue"
-          />
-        </div>
+          <section className="grid gap-4 xl:grid-cols-2">
+            <Breakdown title="Booking status" values={bookingBreakdown} />
+            <Breakdown title="Listing review queue" values={submissionBreakdown} />
+          </section>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <StatCard
-            label="Total Gross Revenue"
-            value={`$${(periodKPIs.totalGrossRevenue / 1000).toFixed(1)}K`}
-            unit="USD"
-            trend={15}
-            tone="slate"
-          />
-          <StatCard
-            label="Parkealo Net Revenue"
-            value={`$${(periodKPIs.parkealoNetRevenue / 1000).toFixed(1)}K`}
-            unit="USD"
-            trend={12}
-            tone="emerald"
-          />
-          <StatCard
-            label="Tax Collected (ITBIS)"
-            value={`$${(periodKPIs.taxCollected / 1000).toFixed(1)}K`}
-            unit="USD"
-            trend={8}
-            tone="amber"
-          />
-        </div>
-      </div>
-
-      {/* Alerts Panel */}
-      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-950">
-          <AlertCircle className="w-5 h-5 text-red-600" />
-          Active Alerts ({alerts.length})
-        </h3>
-        <div className="grid grid-cols-1 gap-3">
-          {alerts.slice(0, 5).map((alert) => (
-            <div
-              key={alert.id}
-              className={`rounded-lg border p-4 ${
-                alert.severity === 'high'
-                  ? 'border-rose-200 bg-rose-50/80'
-                  : alert.severity === 'medium'
-                    ? 'border-amber-200 bg-amber-50/80'
-                    : 'border-blue-500 bg-blue-50'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h4 className="font-medium text-slate-950">{alert.title}</h4>
-                  <p className="mt-1 text-sm text-slate-600">{alert.description}</p>
-                </div>
-                <span className="rounded-md border border-white/60 bg-white/90 px-3 py-1 text-xs font-medium capitalize text-slate-600 shadow-sm">
-                  {alert.type}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Overtime Tracking */}
-      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-950">
-          <TrendingUp className="w-5 h-5 text-orange-600" />
-          Active Overtime ({overtimeCards.length})
-        </h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {overtimeCards.slice(0, 6).map((card) => (
-            <div key={card.id} className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <p className="text-sm font-medium text-slate-950">{card.userName}</p>
-                  <p className="text-xs text-slate-500">{card.spaceName}</p>
-                </div>
-                <span className={`rounded-md px-2 py-1 text-xs font-medium ${
-                  card.chargeStatus === 'charged'
-                    ? 'bg-green-100 text-green-800'
-                    : card.chargeStatus === 'error'
-                      ? 'bg-red-100 text-red-800'
-                      : 'bg-yellow-100 text-yellow-800'
-                }`}>
-                  {card.chargeStatus}
-                </span>
-              </div>
-
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Overtime:</span>
-                  <span className="font-medium text-slate-950">
-                    {card.overtimeHours}h {card.overtimeMinutes}m
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Amount:</span>
-                  <span className="font-medium text-slate-950">
-                    ${card.accumulatedAmount.toFixed(2)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Plate:</span>
-                  <span className="font-mono text-slate-950">{card.plateNumber}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent Transactions */}
-      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Finance</p>
-            <h3 className="text-lg font-semibold text-slate-950">Recent Transactions</h3>
-          </div>
-          <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
-            View all
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full min-w-[760px]">
-            <thead className="border-b border-slate-200 bg-slate-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.12em] text-slate-500">ID</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Type</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Amount</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {transactions.map((txn) => (
-                <tr key={txn.id} className="hover:bg-slate-50">
-                  <td className="px-6 py-4 text-sm font-mono text-slate-950">{txn.id}</td>
-                  <td className="px-6 py-4 text-sm text-slate-700 capitalize">{txn.type}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-slate-950">
-                    ${txn.amount.toFixed(2)}
-                  </td>
-                  <td className="px-6 py-4 text-sm">
-                    <span className={`inline-flex items-center rounded-md px-3 py-1 text-xs font-medium ${
-                      txn.status === 'completed'
-                        ? 'bg-green-100 text-green-800'
-                        : txn.status === 'pending'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                    }`}>
-                      {txn.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {formatDate(txn.date)}
-                  </td>
-                </tr>
+          <section className="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
+            <Panel title="Recent bookings">
+              {(recent?.bookings || []).map((booking) => (
+                <Row
+                  key={booking.id}
+                  title={booking.confirmationCode}
+                  meta={`${booking.parkingName} - ${booking.vehiclePlate}`}
+                  value={booking.paidTotalLabel}
+                  badge={booking.status}
+                />
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </Panel>
+            <Panel title="Support queue">
+              {(recent?.supportTickets || []).map((ticket) => (
+                <Row key={ticket.id} title={ticket.subject} meta={ticket.message} value={ticket.type} badge={ticket.status} />
+              ))}
+              {!recent?.supportTickets?.length ? <Empty text="No support tickets yet." /> : null}
+            </Panel>
+          </section>
+
+          <section className="grid gap-4 xl:grid-cols-2">
+            <Panel title="Newest users">
+              {(recent?.users || []).map((user) => (
+                <Row key={user.id} title={user.name} meta={user.email || user.phoneNumber || user.id} value={user.role} badge={user.role} />
+              ))}
+            </Panel>
+            <Panel title="Newest parkings">
+              {(recent?.parkings || []).map((parking) => (
+                <Row
+                  key={parking.id}
+                  title={parking.name}
+                  meta={`${parking.zone || 'No zone'} - ${parking.city || 'No city'}`}
+                  value={parking.rate?.hourlyLabel || 'RD$0'}
+                  badge={parking.status}
+                />
+              ))}
+            </Panel>
+          </section>
+        </>
+      )}
     </AdminLayoutWrapper>
+  )
+}
+
+function StatCard({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  tone,
+}: {
+  label: string
+  value: string | number
+  detail: string
+  icon: any
+  tone: string
+}) {
+  const colors: Record<string, string> = {
+    blue: 'bg-[#E8F0FB] text-[#1A56C4]',
+    green: 'bg-[#E6F7F0] text-[#13855A]',
+    amber: 'bg-[#FEF3C7] text-[#B88700]',
+    red: 'bg-[#FEE8E8] text-[#E83030]',
+  }
+
+  return (
+    <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold text-[#6B7A99]">{label}</p>
+          <p className="mt-3 text-3xl font-black text-[#1E2A3A]">{value}</p>
+          <p className="mt-2 text-xs font-semibold text-[#6B7A99]">{detail}</p>
+        </div>
+        <span className={`flex h-11 w-11 items-center justify-center rounded-[8px] ${colors[tone]}`}>
+          <Icon className="h-5 w-5" />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function Breakdown({ title, values }: { title: string; values: Record<string, number> }) {
+  const total = Object.values(values).reduce((sum, value) => sum + value, 0)
+  return (
+    <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-black text-[#1E2A3A]">{title}</h2>
+      <div className="mt-4 space-y-3">
+        {Object.entries(values).map(([label, value]) => (
+          <div key={label}>
+            <div className="mb-1 flex justify-between text-sm font-bold">
+              <span className="capitalize text-[#58709A]">{label.replaceAll('_', ' ')}</span>
+              <span className="text-[#1E2A3A]">{value}</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-[#E8F0FB]">
+              <div className="h-full rounded-full bg-[#1A56C4]" style={{ width: `${total ? Math.max((value / total) * 100, 6) : 0}%` }} />
+            </div>
+          </div>
+        ))}
+        {!Object.keys(values).length ? <Empty text="No data yet." /> : null}
+      </div>
+    </div>
+  )
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-[8px] border border-[#E2E8F0] bg-white shadow-sm">
+      <div className="border-b border-[#E2E8F0] px-5 py-4">
+        <h2 className="text-lg font-black text-[#1E2A3A]">{title}</h2>
+      </div>
+      <div className="divide-y divide-[#E2E8F0]">{children}</div>
+    </div>
+  )
+}
+
+function Row({ title, meta, value, badge }: { title: string; meta: string; value: string; badge: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-5 py-4">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-black text-[#1E2A3A]">{title}</p>
+        <p className="mt-1 truncate text-xs font-semibold text-[#6B7A99]">{meta}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="text-sm font-black text-[#13855A]">{value}</span>
+        <span className="rounded-full bg-[#E8F0FB] px-2.5 py-1 text-[11px] font-black capitalize text-[#1A56C4]">
+          {badge.replaceAll('_', ' ')}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function Empty({ text }: { text: string }) {
+  return (
+    <div className="p-5 text-center text-sm font-bold text-[#6B7A99]">
+      <AlertTriangle className="mx-auto mb-2 h-5 w-5 text-[#F59E0B]" />
+      {text}
+    </div>
   )
 }

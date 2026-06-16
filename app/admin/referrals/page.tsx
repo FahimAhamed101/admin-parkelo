@@ -1,20 +1,5 @@
-import { SimpleSectionPage } from '@/components/admin/simple-section-page'
+import { ConfigLivePage } from '@/components/admin/live-section-presets'
 
 export default function ReferralsPage() {
-  return (
-    <SimpleSectionPage
-      title="Referrals"
-      subtitle="Referral program management, rewards, and conversion tracking."
-      primaryLabel="Referrals"
-      primaryValue={184}
-      secondaryLabel="Converted"
-      secondaryValue="22%"
-      rows={[
-        ['Driver referral reward', 'Growth', 'Active', 'View'],
-        ['Host referral reward', 'Growth', 'Active', 'View'],
-        ['Expired reward batch', 'Finance', 'Review', 'Open'],
-        ['Campaign conversion', 'Growth', 'Tracking', 'Export'],
-      ]}
-    />
-  )
+  return <ConfigLivePage title="Referrals" subtitle="Manage referral readiness with live user, host, and revenue context from the backend." />
 }

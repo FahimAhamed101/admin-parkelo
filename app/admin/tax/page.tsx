@@ -1,20 +1,5 @@
-import { SimpleSectionPage } from '@/components/admin/simple-section-page'
+import { FinanceLivePage } from '@/components/admin/live-section-presets'
 
 export default function TaxPage() {
-  return (
-    <SimpleSectionPage
-      title="Tax / ITBIS"
-      subtitle="DGII tax reporting, receipts, and compliance exports."
-      primaryLabel="ITBIS Pending"
-      primaryValue="RD$78,400"
-      secondaryLabel="Receipts Issued"
-      secondaryValue={218}
-      rows={[
-        ['Daily tax batch', 'DGII', 'Pending', 'Export'],
-        ['e-CF receipt run', 'Tax', 'Ready', 'Generate'],
-        ['Voided receipt review', 'Tax', 'Review', 'Open'],
-        ['Monthly closing', 'Finance', 'Draft', 'View'],
-      ]}
-    />
-  )
+  return <FinanceLivePage title="Tax / ITBIS" subtitle="Review live revenue, booking totals, payout exposure, and tax-relevant operational data." />
 }
